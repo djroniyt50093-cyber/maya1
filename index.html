@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MAYA // JARVIS HUD</title><style>
+body{margin:0;height:100vh;background:radial-gradient(circle,#082d36 0%,#020c10 72%);color:#d7fffc;font-family:monospace;display:flex;flex-direction:column;justify-content:space-between;padding:14px;box-sizing:border-box}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 36px rgba(44,244,230,.75)}
+.top{display:flex;justify-content:space-between;border-bottom:1px solid #115860;padding-bottom:8px;color:#2cf4e6}
+.ring{width:220px;height:220px;margin:auto;border-radius:50%;border:2px dashed rgba(44,244,230,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(44,244,230,.25)}
+.box{background:rgba(6,33,40,.78);border:1px solid #115860;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px}
+.row{display:flex;gap:8px}input{flex:1;padding:10px;border-radius:8px;border:1px solid #2cf4e6;background:#021218;color:#d7fffc}
+button{padding:10px 14px;border:none;border-radius:8px;background:#14b8a6;color:#021318;font-weight:bold}
+</style></head><body>
+<div class="top"><span id="st">LISTENING ON</span><b>MAYA // JARVIS</b><span>v2.1</span></div>
+<div class="ring"><div id="clk" style="font-size:40px;font-weight:bold">12:00</div><div id="ap" style="color:#2cf4e6">AM</div></div>
+<div><div class="box" id="rep">হ্যালো রনি ভাই, MAYA v2.1 ready।</div>
+<div class="row"><input id="cmd" placeholder="কমান্ড লিখুন..."/><button onclick="send()">SEND</button></div></div>
+<script>
+setInterval(()=>{const d=new Date();let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;clk.textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');ap.textContent=ap;},1000);
+async function send(){const v=cmd.value.trim();if(!v)return;st.textContent='PROCESSING...';const r=await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:v})});const j=await r.json();rep.textContent=j.reply;if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(j.reply);u.lang='bn-BD';speechSynthesis.cancel();speechSynthesis.speak(u);}if(window.MayaBridge)MayaBridge.handleAction(JSON.stringify(j.action));cmd.value='';st.textContent='LISTENING ON';}
+</script></body></html>
